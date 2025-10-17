@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>People Performance Maturity Self-Assessment Tool</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Custom styles for better radio button focus and transitions */
+        .pillar-card {
+            transition: box-shadow 0.3s ease-in-out;
+        }
+        .pillar-card:hover {
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+        }
+        input[type="radio"]:checked + label {
+            background-color: #e0f2fe; /* light-blue-100 */
+            border-color: #38bdf8; /* light-blue-400 */
+        }
+        label {
+            transition: all 0.2s ease-in-out;
+        }
+        @media print {
+            .no-print {
+                display: none;
+            }
+            #results-section {
+                display: block !important;
+                box-shadow: none;
+                border: none;
+            }
+            body {
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            /* Ensure chart is visible for printing */
+            #maturityRadarChart {
+                max-width: 100% !important;
+                height: auto !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800">
+
+    <div class="container mx-auto p-4 sm:p-6 md:p-8">
+        
+        <!-- Header -->
+        <header class="text-center mb-8">
+            <h1 class="text-3xl sm:text-4xl font-bold text-gray-900">People Performance Maturity Self-Assessment</h1>
+            <p class="mt-2 text-lg text-gray-600">A tool for Telent teams to evaluate and plan performance management improvements.</p>
+        </header>
+
+        <!-- Instructions -->
+        <div class="bg-blue-50 border-l-4 border-blue-500 text-blue-700 p-4 rounded-md mb-8" role="alert">
+            <h2 class="font-bold mb-2">How to Use This Tool</h2>
+            <p>For each of the 7 pillars below, read the descriptions for each maturity level and select the one that most accurately describes your team's or department's current state. Once you have made a selection for every pillar, click the "Calculate Results" button at the bottom.</p>
+        </div>
+
+        <form id="maturity-form">
+            <div class="space-y-8">
+                <!-- Pillar 1: Goal Setting & Alignment -->
+                <div id="pillar-1" class="pillar-card bg-white p-6 rounded-lg shadow-md border border-gray-200">
+                    <h3 class="text-xl font-bold text-gray-800 mb-4">1. Goal Setting & Alignment</h3>
+                    <div class="space-y-3">
+                        <div><input type="radio" id="p1l1" name="pillar1" value="1" class="hidden" required><label for="p1l1" class="block p-4 border border-gray-300 rounded-lg cursor-pointer hover:bg-gray-100"><strong class="block text-gray-700">Level 1: Initial</strong>Goals are informal or non-existent. No clear link between individual tasks and company objectives.</label></div>
+                        <div><input type="radio" id="p1l2" name="pillar1" value="2" class="hidden"><label for="p1l2" class="block p-4 border border-gray-300 rounded-lg cursor-pointer hover:bg-gray-100"><strong class="block text-gray-700">Level 2: Developing</strong>Annual goals are set by some managers, often in isolation. Focus is on tasks, not outcomes.</label></div>
+                        <div><input type="radio" id="p1l3" name="pillar1" value="3" class="hidden"><label for="p1l3" class="block p-4 border border-gray-300 rounded-lg cursor-pointer hover:bg-gray-100"><strong class="block text-gray-700">Level 3: Defined</strong>SMART goals are set for all employees in a standardised system. Goals are cascaded from corporate objectives to teams and individuals.</label></div>
+                        <div><input type="radio" id="p1l4" name="pillar1" value="4" class="hidden"><label for="p1l4" class="block p-4 border border-gray-300 rounded-lg cursor-pointer hover:bg-gray-100"><strong class="block text-gray-700">Level 4: Managed</strong>Goals are regularly reviewed (e.g., quarterly). OKRs are used to measure outcomes. Alignment between project milestones and individual goals is explicit.</label></div>
+                        <div><input type="radio" id="p1l5" name="pillar1" value="5" class="hidden"><label for="p1l5" class="block p-4 border border-gray-300 rounded-lg cursor-pointer hover:bg-gray-100"><strong class="block text-gray-700">Level 5: Optimising</strong>Goal setting is dynamic and agile, adjusting to changing project and business needs. Predictive analytics help model resource allocation against strategic goals.</label></div>
+                    </div>
+                </div>
+
+                <!-- Pillar 2: Performance Feedback & Dialogue -->
+                <div id="pillar-2" class="pillar-card bg-white p-6 rounded-lg shadow-md border border-gray-200">
+                    <h3 class="text-xl font-bold text-gray-800 mb-4">2. Performance Feedback & Dialogue</h3>
+                    <div class="space-y-3">
+                        <div><input type="radio" id="p2l1" name="pillar2" value="1" class="hidden" required><label for="p2l1" class="block p-4 border border-gray-300 rounded-lg cursor-pointer hover:bg-gray-100"><strong class="block text-gray-700">Level 1: Initial</strong>Feedback is rare, unstructured, and typically only occurs when there is a problem.</label></div>
+                        <div><input type="radio" id="p2l2" name="pillar2" value="2" class="hidden"><label for="p2l2" class="block p-4 border border-gray-300 rounded-lg cursor-pointer hover:bg-gray-100"><strong class="block text-gray-700">Level 2: Developing</strong>An annual appraisal meeting takes place. Feedback is mostly one-way (manager to employee).</label></div>
+                        <div><input type="radio" id="p2l3" name="pillar2" value="3" class="hidden"><label for="p2l3" class="block p-4 border border-gray-300 rounded-lg cursor-pointer hover:bg-gray-100"><strong class="block text-gray-700">Level 3: Defined</strong>Regular, scheduled check-ins are standard practice. 360-degree feedback is introduced for leaders. Feedback training is provided to all managers.</label></div>
+                        <div><input type="radio" id="p2l4" name="pillar2" value="4" class="hidden"><label for="p2l4" class="block p-4 border border-gray-300 rounded-lg cursor-pointer hover:bg-gray-100"><strong class="block text-gray-700">Level 4: Managed</strong>Continuous feedback is enabled and encouraged through technology platforms. Quality of feedback is measured. Dialogue links performance to development.</label></div>
+                        <div><input type="radio" id="p2l5" name="pillar2" value="5" class="hidden"><label for="p2l5" class="block p-4 border border-gray-300 rounded-lg cursor-pointer hover:bg-gray-100"><strong class="block text-gray-700">Level 5: Optimising</strong>A culture of open, real-time, multi-directional feedback is embedded. Feedback is actively used to foster innovation, collaboration, and psychological safety.</label></div>
+                    </div>
+                </div>
+
+                <!-- Pillar 3: Learning & Capability Development -->
+                <div id="pillar-3" class="pillar-card bg-white p-6 rounded-lg shadow-md border border-gray-200">
+                    <h3 class="text-xl font-bold text-gray-800 mb-4">3. Learning & Capability Development</h3>
+                    <div class="space-y-3">
+                        <div><input type="radio" id="p3l1" name="pillar3" value="1" class="hidden" required><label for="p3l1" class="block p-4 border border-gray-300 rounded-lg cursor-pointer hover:bg-gray-100"><strong class="block text-gray-700">Level 1: Initial</strong>Training is ad-hoc, compliance-driven, or reactive to requests. No clear development plans.</label></div>
+                        <div><input type="radio" id="p3l2" name="pillar3" value="2" class="hidden"><label for="p3l2" class="block p-4 border border-gray-300 rounded-lg cursor-pointer hover:bg-gray-100"><strong class="block text-gray-700">Level 2: Developing</strong>A basic training catalogue exists. Development is discussed during the annual appraisal but with limited follow-through.</label></div>
+                        <div><input type="radio" id="p3l3" name="pillar3" value="3" class="hidden"><label for="p3l3" class="block p-4 border border-gray-300 rounded-lg cursor-pointer hover:bg-gray-100"><strong class="block text-gray-700">Level 3: Defined</strong>Personal Development Plans (PDPs) are standard for all. Development is linked to current role requirements and a defined competency framework.</label></div>
+                        <div><input type="radio" id="p3l4" name="pillar3" value="4" class="hidden"><label for="p3l4" class="block p-4 border border-gray-300 rounded-lg cursor-pointer hover:bg-gray-100"><strong class="block text-gray-700">Level 4: Managed</strong>L&D is personalised and data-driven. Skills gaps are identified through performance data. A blend of learning (70:20:10 model) is actively managed.</label></div>
+                        <div><input type="radio" id="p3l5" name="pillar3" value="5" class="hidden"><label for="p3l5" class="block p-4 border border-gray-300 rounded-lg cursor-pointer hover:bg-gray-100"><strong class="block text-gray-700">Level 5: Optimising</strong>L&D is a strategic function. Predictive analysis identifies future skills needs. Learning is embedded in the flow of work.</label></div>
+                    </div>
+                </div>
+
+                <!-- Pillar 4: Career & Succession Management -->
+                <div id="pillar-4" class="pillar-card bg-white p-6 rounded-lg shadow-md border border-gray-200">
+                    <h3 class="text-xl font-bold text-gray-800 mb-4">4. Career & Succession Management</h3>
+                    <div class="space-y-3">
+                        <div><input type="radio" id="p4l1" name="pillar4" value="1" class="hidden" required><label for="p4l1" class="block p-4 border border-gray-300 rounded-lg cursor-pointer hover:bg-gray-100"><strong class="block text-gray-700">Level 1: Initial</strong>No formal career paths. Promotions are based on tenure or manager preference. "Key person risk" is high and unmanaged.</label></div>
+                        <div><input type="radio" id="p4l2" name="pillar4" value="2" class="hidden"><label for="p4l2" class="block p-4 border border-gray-300 rounded-lg cursor-pointer hover:bg-gray-100"><strong class="block text-gray-700">Level 2: Developing</strong>Informal succession discussions happen for senior roles. Basic career ladders exist for some functions.</label></div>
+                        <div><input type="radio" id="p4l3" name="pillar4" value="3" class="hidden"><label for="p4l3" class="block p-4 border border-gray-300 rounded-lg cursor-pointer hover:bg-gray-100"><strong class="block text-gray-700">Level 3: Defined</strong>Formal career pathways are defined for technical and managerial tracks. A consistent talent review process identifies high potentials and succession gaps.</label></div>
+                        <div><input type="radio" id="p4l4" name="pillar4" value="4" class="hidden"><label for="p4l4" class="block p-4 border border-gray-300 rounded-lg cursor-pointer hover:bg-gray-100"><strong class="block text-gray-700">Level 4: Managed</strong>Talent mobility is actively managed across projects and divisions. Succession plans are robust and reviewed regularly with clear development actions.</label></div>
+                        <div><input type="radio" id="p4l5" name="pillar4" value="5" class="hidden"><label for="p4l5" class="block p-4 border border-gray-300 rounded-lg cursor-pointer hover:bg-gray-100"><strong class="block text-gray-700">Level 5: Optimising</strong>A strategic workforce plan is fully integrated with succession management. The internal talent pipeline is the primary source for filling critical roles.</label></div>
+                    </div>
+                </div>
+
+                <!-- Pillar 5: Reward & Recognition -->
+                <div id="pillar-5" class="pillar-card bg-white p-6 rounded-lg shadow-md border border-gray-200">
+                    <h3 class="text-xl font-bold text-gray-800 mb-4">5. Reward & Recognition</h3>
+                    <div class="space-y-3">
+                        <div><input type="radio" id="p5l1" name="pillar5" value="1" class="hidden" required><label for="p5l1" class="block p-4 border border-gray-300 rounded-lg cursor-pointer hover:bg-gray-100"><strong class="block text-gray-700">Level 1: Initial</strong>Pay is determined by market entry and basic annual adjustments. Recognition is rare and inconsistent.</label></div>
+                        <div><input type="radio" id="p5l2" name="pillar5" value="2" class="hidden"><label for="p5l2" class="block p-4 border border-gray-300 rounded-lg cursor-pointer hover:bg-gray-100"><strong class="block text-gray-700">Level 2: Developing</strong>A basic bonus or pay-for-performance scheme exists but criteria may be unclear or subjective.</label></div>
+                        <div><input type="radio" id="p5l3" name="pillar5" value="3" class="hidden"><label for="p5l3" class="block p-4 border border-gray-300 rounded-lg cursor-pointer hover:bg-gray-100"><strong class="block text-gray-700">Level 3: Defined</strong>Reward philosophy is clearly defined and communicated. Link between performance, compensation, and bonus is transparent and formulaic.</label></div>
+                        <div><input type="radio" id="p5l4" name="pillar5" value="4" class="hidden"><label for="p5l4" class="block p-4 border border-gray-300 rounded-lg cursor-pointer hover:bg-gray-100"><strong class="block text-gray-700">Level 4: Managed</strong>Differentiated rewards clearly distinguish high performers. Recognition programmes are peer-led and linked to company values and specific behaviours.</label></div>
+                        <div><input type="radio" id="p5l5" name="pillar5" value="5" class="hidden"><label for="p5l5" class="block p-4 border border-gray-300 rounded-lg cursor-pointer hover:bg-gray-100"><strong class="block text-gray-700">Level 5: Optimising</strong>Total reward strategy is holistic (compensation, benefits, development, flexibility) and tailored to different employee segments. Its impact is measured.</label></div>
+                    </div>
+                </div>
+
+                <!-- Pillar 6: Leadership & Management Capability -->
+                <div id="pillar-6" class="pillar-card bg-white p-6 rounded-lg shadow-md border border-gray-200">
+                    <h3 class="text-xl font-bold text-gray-800 mb-4">6. Leadership & Management Capability</h3>
+                    <div class="space-y-3">
+                        <div><input type="radio" id="p6l1" name="pillar6" value="1" class="hidden" required><label for="p6l1" class="block p-4 border border-gray-300 rounded-lg cursor-pointer hover:bg-gray-100"><strong class="block text-gray-700">Level 1: Initial</strong>Managers are promoted based on technical skill, not leadership ability. No specific training on leading people.</label></div>
+                        <div><input type="radio" id="p6l2" name="pillar6" value="2" class="hidden"><label for="p6l2" class="block p-4 border border-gray-300 rounded-lg cursor-pointer hover:bg-gray-100"><strong class="block text-gray-700">Level 2: Developing</strong>Basic management training is offered (e.g., "how to do an appraisal"). Manager performance is not formally assessed.</label></div>
+                        <div><input type="radio" id="p6l3" name="pillar6" value="3" class="hidden"><label for="p6l3" class="block p-4 border border-gray-300 rounded-lg cursor-pointer hover:bg-gray-100"><strong class="block text-gray-700">Level 3: Defined</strong>A clear leadership competency model defines "what good looks like". All managers are trained and evaluated against this model.</label></div>
+                        <div><input type="radio" id="p6l4" name="pillar6" value="4" class="hidden"><label for="p6l4" class="block p-4 border border-gray-300 rounded-lg cursor-pointer hover:bg-gray-100"><strong class="block text-gray-700">Level 4: Managed</strong>Manager effectiveness is measured via team engagement, performance, and retention data. High-performing managers are leveraged to coach others.</label></div>
+                        <div><input type="radio" id="p6l5" name="pillar6" value="5" class="hidden"><label for="p6l5" class="block p-4 border border-gray-300 rounded-lg cursor-pointer hover:bg-gray-100"><strong class="block text-gray-700">Level 5: Optimising</strong>Leadership development is a continuous journey. Leaders are accountable for creating high-performing, engaged teams and act as strategic talent champions.</label></div>
+                    </div>
+                </div>
+
+                <!-- Pillar 7: Data, Systems & Analytics -->
+                <div id="pillar-7" class="pillar-card bg-white p-6 rounded-lg shadow-md border border-gray-200">
+                    <h3 class="text-xl font-bold text-gray-800 mb-4">7. Data, Systems & Analytics</h3>
+                    <div class="space-y-3">
+                        <div><input type="radio" id="p7l1" name="pillar7" value="1" class="hidden" required><label for="p7l1" class="block p-4 border border-gray-300 rounded-lg cursor-pointer hover:bg-gray-100"><strong class="block text-gray-700">Level 1: Initial</strong>People data is stored in spreadsheets or disparate systems. Reporting is manual and error-prone.</label></div>
+                        <div><input type="radio" id="p7l2" name="pillar7" value="2" class="hidden"><label for="p7l2" class="block p-4 border border-gray-300 rounded-lg cursor-pointer hover:bg-gray-100"><strong class="block text-gray-700">Level 2: Developing</strong>A central HRIS exists but is mainly used for record-keeping. Basic reports (e.g., headcount) are available.</label></div>
+                        <div><input type="radio" id="p7l3" name="pillar7" value="3" class="hidden"><label for="p7l3" class="block p-4 border border-gray-300 rounded-lg cursor-pointer hover:bg-gray-100"><strong class="block text-gray-700">Level 3: Defined</strong>A unified HR system manages the core performance cycle. Standard dashboards are available to managers showing team performance metrics.</label></div>
+                        <div><input type="radio" id="p7l4" name="pillar7" value="4" class="hidden"><label for="p7l4" class="block p-4 border border-gray-300 rounded-lg cursor-pointer hover:bg-gray-100"><strong class="block text-gray-700">Level 4: Managed</strong>People analytics are used to find correlations (e.g., linking engagement to project outcomes). Data is used for decision-making.</label></div>
+                        <div><input type="radio" id="p7l5" name="pillar7" value="5" class="hidden"><label for="p7l5" class="block p-4 border border-gray-300 rounded-lg cursor-pointer hover:bg-gray-100"><strong class="block text-gray-700">Level 5: Optimising</strong>Predictive analytics are used for talent acquisition, retention risk, and workforce planning. Data is fully integrated with operational and financial data.</label></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="mt-10 text-center no-print">
+                <button type="submit" class="bg-blue-600 text-white font-bold py-3 px-8 rounded-lg hover:bg-blue-700 transition-colors text-lg shadow-lg">Calculate Results</button>
+                <button type="reset" id="reset-button" class="bg-gray-500 text-white font-bold py-3 px-8 rounded-lg hover:bg-gray-600 transition-colors text-lg ml-4 shadow-lg">Reset Form</button>
+            </div>
+        </form>
+
+        <!-- Results Section -->
+        <div id="results-section" class="mt-12 bg-white p-6 sm:p-8 rounded-lg shadow-xl border border-gray-200 hidden">
+            <h2 class="text-3xl font-bold text-gray-900 mb-6 text-center">Your Maturity Assessment Results</h2>
+            
+            <div class="grid md:grid-cols-2 gap-8 items-center">
+                <!-- Left side: Overall score and summary -->
+                <div class="flex flex-col justify-center">
+                    <div class="text-center bg-gray-100 p-6 rounded-lg mb-6">
+                        <p class="text-lg text-gray-600">Overall Maturity Level</p>
+                        <p id="overall-level" class="text-4xl font-bold text-blue-600"></p>
+                        <p class="text-gray-600 mt-1">(Average Score: <span id="overall-score" class="font-semibold"></span>)</p>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-bold text-gray-800 mb-4">Summary & Next Steps</h3>
+                        <div id="summary-text" class="prose max-w-none text-gray-700 bg-gray-50 p-4 rounded-md"></div>
+                    </div>
+                </div>
+
+                <!-- Right side: Radar Chart -->
+                <div class="w-full max-w-lg mx-auto">
+                     <h3 class="text-xl font-bold text-gray-800 mb-4 text-center">Pillar Breakdown</h3>
+                    <canvas id="maturityRadarChart"></canvas>
+                </div>
+            </div>
+
+            <div class="mt-8 text-center no-print">
+                <button id="print-button" class="bg-green-600 text-white font-bold py-2 px-6 rounded-lg hover:bg-green-700 transition-colors">
+                    Print / Save as PDF
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.getElementById('maturity-form');
+            const resultsSection = document.getElementById('results-section');
+            const resetButton = document.getElementById('reset-button');
+            const printButton = document.getElementById('print-button');
+            let maturityChart = null; // To hold the chart instance
+
+            const pillarNames = [
+                "Goal Setting & Alignment",
+                "Feedback & Dialogue",
+                "L&D",
+                "Career & Succession",
+                "Reward & Recognition",
+                "Leadership Capability",
+                "Data & Analytics"
+            ];
+
+            const levelNames = {
+                1: "Initial",
+                2: "Developing",
+                3: "Defined",
+                4: "Managed",
+                5: "Optimising"
+            };
+            
+            const summaryContent = {
+                1: `<h4>Focus Area: Foundational Processes</h4><p>Your results indicate that performance processes are largely informal and inconsistent. The immediate priority should be to establish the basics. Focus on standardising the most critical processes, such as setting simple, clear goals for everyone and introducing a formal annual appraisal. The goal is to move from reactive problem-solving to a managed, repeatable system.</p>`,
+                2: `<h4>Focus Area: Standardisation & Consistency</h4><p>You have foundational processes in place, but they may be applied inconsistently. The next step is to move towards a defined, company-wide standard. Focus on documenting processes, training managers on how to apply them effectively (e.g., writing SMART goals, giving constructive feedback), and introducing tools to ensure everyone follows the same approach. This builds a solid platform for more advanced practices.</p>`,
+                3: `<h4>Focus Area: Integration & Data-Driven Management</h4><p>You have successfully standardised your core performance processes. Now, the focus should shift to making them more dynamic and data-driven. Look for ways to integrate performance data with other business functions. Start measuring the effectiveness of your processes, such as the quality of feedback or the impact of development plans. The goal is to move from simply 'doing' performance management to actively 'managing' it.</p>`,
+                4: `<h4>Focus Area: Strategic Optimisation</h4><p>Your organisation has a strong, data-driven approach to people performance. The opportunity now is to become truly strategic and predictive. Focus on leveraging your data to forecast future talent needs, identify retention risks before they become problems, and create a culture of continuous improvement and innovation. The goal is to make people performance a core driver of Telent's long-term strategic success.</p>`
+            };
+
+
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const formData = new FormData(form);
+                const scores = [];
+                let allAnswered = true;
+                for (let i = 1; i <= 7; i++) {
+                    const value = formData.get(`pillar${i}`);
+                    if (!value) {
+                        allAnswered = false;
+                        break;
+                    }
+                    scores.push(parseInt(value));
+                }
+
+                if (!allAnswered) {
+                    // Using a more modern, non-blocking notification if possible, but alert is the simplest cross-browser solution.
+                    alert('Please make a selection for every pillar before calculating the results.');
+                    const firstUnanswered = form.querySelector('input[type="radio"]:required:not(:checked)');
+                     if(firstUnanswered) {
+                           firstUnanswered.closest('.pillar-card').scrollIntoView({ behavior: 'smooth', block: 'center' });
+                           firstUnanswered.closest('.pillar-card').classList.add('ring-2', 'ring-red-500');
+                           setTimeout(() => {
+                               firstUnanswered.closest('.pillar-card').classList.remove('ring-2', 'ring-red-500');
+                           }, 2000);
+                        }
+                    return;
+                }
+
+                const totalScore = scores.reduce((sum, score) => sum + score, 0);
+                const averageScore = totalScore / scores.length;
+
+                displayResults(scores, averageScore);
+                resultsSection.classList.remove('hidden');
+                resultsSection.scrollIntoView({ behavior: 'smooth' });
+            });
+
+            resetButton.addEventListener('click', function() {
+                resultsSection.classList.add('hidden');
+                if (maturityChart) {
+                    maturityChart.destroy();
+                    maturityChart = null;
+                }
+            });
+
+            printButton.addEventListener('click', function() {
+                window.print();
+            });
+
+            function displayResults(scores, averageScore) {
+                // Display overall score and level
+                document.getElementById('overall-score').textContent = averageScore.toFixed(2);
+                const overallLevel = getLevelFromScore(averageScore);
+                document.getElementById('overall-level').textContent = overallLevel;
+
+                // Display summary text
+                const summaryKey = Math.floor(averageScore);
+                const summaryElement = document.getElementById('summary-text');
+                summaryElement.innerHTML = summaryContent[summaryKey] || summaryContent[4];
+
+                // --- Radar Chart Logic ---
+                const chartCanvas = document.getElementById('maturityRadarChart').getContext('2d');
+                
+                // Destroy the old chart if it exists, to prevent conflicts
+                if (maturityChart) {
+                    maturityChart.destroy();
+                }
+
+                maturityChart = new Chart(chartCanvas, {
+                    type: 'radar',
+                    data: {
+                        labels: pillarNames,
+                        datasets: [{
+                            label: 'Maturity Score',
+                            data: scores,
+                            backgroundColor: 'rgba(59, 130, 246, 0.2)',
+                            borderColor: 'rgba(59, 130, 246, 1)',
+                            borderWidth: 2,
+                            pointBackgroundColor: 'rgba(59, 130, 246, 1)',
+                            pointBorderColor: '#fff',
+                            pointHoverBackgroundColor: '#fff',
+                            pointHoverBorderColor: 'rgba(59, 130, 246, 1)'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: true,
+                        scales: {
+                            r: {
+                                beginAtZero: true,
+                                min: 0,
+                                max: 5,
+                                ticks: {
+                                    stepSize: 1,
+                                    backdropColor: 'rgba(0, 0, 0, 0)', // transparent background for ticks
+                                },
+                                pointLabels: {
+                                    font: {
+                                        size: 12
+                                    }
+                                },
+                                angleLines: {
+                                    color: 'rgba(0, 0, 0, 0.1)'
+                                },
+                                grid: {
+                                    color: 'rgba(0, 0, 0, 0.1)'
+                                }
+                            }
+                        },
+                        plugins: {
+                            legend: {
+                                display: false // Hiding the legend as there's only one dataset
+                            }
+                        }
+                    }
+                });
+            }
+
+            function getLevelFromScore(score) {
+                if (score < 1.8) return levelNames[1];
+                if (score < 2.8) return levelNames[2];
+                if (score < 3.8) return levelNames[3];
+                if (score < 4.6) return levelNames[4];
+                return levelNames[5];
+            }
+        });
+    </script>
+</body>
+</html>
